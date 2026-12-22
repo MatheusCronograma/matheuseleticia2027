@@ -1,8 +1,10 @@
 "use client";
 import { useState, type FormEvent } from "react";
+import Invite from "./Invite";
 import { connect } from "../../lib/database";
 import { Pencil, Trash2, Leaf } from "lucide-react";
 type Row = {
+  invite_code?: string;
   id: string;
   name: string;
   status?: string;
@@ -263,8 +265,8 @@ export default function Panel() {
               <ul>
                 {!rows.length && <li>Nenhum cadastro ainda.</li>}
                 {rows.map((r) => (
-                  <li key={r.id}>
-                    <div className="flex-1 break-all">
+                  <li className="flex-wrap" key={r.id}>
+                    <div className="basis-full lg:flex-1 break-all">
                       {r.name}
                       <div className="text-xs">
                         {guest
@@ -275,6 +277,25 @@ export default function Panel() {
                             ) + (r.published ? " · Publicado" : " · Rascunho")}
                       </div>
                     </div>
+                    {guest && r.invite_code && (
+                      <Invite
+                        name={r.name}
+                        code={r.invite_code}
+                        renew={() =>
+                          run(async () => {
+                            const { error } = await db
+                              .from("guests")
+                              .update({ invite_code: crypto.randomUUID() })
+                              .eq("id", r.id)
+                              .select("id")
+                              .single();
+                            if (error) throw error;
+                            await load();
+                            say("Link substituído. Abra Convite para copiar.");
+                          })
+                        }
+                      />
+                    )}{" "}
                     <button
                       disabled={busy}
                       aria-label={"Editar " + r.name}
@@ -315,4 +336,3 @@ export default function Panel() {
     </>
   );
 }
-

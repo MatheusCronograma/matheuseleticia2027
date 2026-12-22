@@ -49,3 +49,9 @@ Aplique supabase/migrations/202612220001_wedding.sql uma vez em um projeto dedic
 Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY em .env.local e na Vercel antes de fazer novo build. Use somente a chave publicável. Sem configuração, a página inicial mantém os exemplos e /admin fica inativo. Com configuração, somente presentes publicados aparecem no site. Cadastre-os antes de ativar a integração.
 
 Em /admin use e-mail e senha. A sessão fica em memória e é encerrada ao recarregar. Registre um convidado por pessoa. A presença é administrada manualmente. Presentes começam como rascunho. O Pix continua desligado.
+
+## Confirmação individual
+
+Após a migração inicial, aplique 202612220002_rsvp.sql. Em /admin → Convidados, use Convite → Copiar link e envie em particular. Cada código dá acesso ao nome e à resposta de uma pessoa. Para invalidar um link exposto, escolha Substituir link e envie o novo. A troca preserva a resposta. Não reutilize uma ficha para outra pessoa.
+
+Em /presenca o convidado pode colar o link ou o código, confirmar, recusar ou alterar a resposta. O código fica no fragmento da URL e é enviado à função wedding_rsvp via POST. Para atualizar a lista no painel, clique em Convidados novamente. Recarregar a página encerra a sessão.

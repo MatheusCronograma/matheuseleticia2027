@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { Menu, X, Gift, Heart } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { date } from "../lib/wedding";
@@ -33,6 +34,7 @@ export function Header() {
       >
         <a href="#inicio">Início</a>
         <a href="#historia">Nossa história</a>
+        <Link href="/presenca">Confirmar presença</Link>
         <a className="cta" href="#presentes">
           <Gift size={17} />
           Lista de presentes
