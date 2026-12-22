@@ -34,11 +34,11 @@ export function Header() {
       >
         <a href="#inicio">Início</a>
         <a href="#historia">Nossa história</a>
-        <Link href="/presenca">Confirmar presença</Link>
-        <a className="cta" href="#presentes">
+
+        <Link className="cta" href="/presentes">
           <Gift size={17} />
           Lista de presentes
-        </a>
+        </Link>
       </nav>
     </header>
   );

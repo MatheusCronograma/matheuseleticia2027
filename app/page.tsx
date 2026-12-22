@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Header, Clock, Reveal, Divider } from "../components/Interactive";
 import { catalog } from "../lib/database";
 export const dynamic = "force-dynamic";
@@ -50,10 +51,13 @@ export default async function Page() {
                 A lista estará disponível em breve.
               </p>
             )}
-            {gifts.map((g) => (
+            {gifts.slice(0, 3).map((g) => (
               <Card gift={g} key={g.id} />
             ))}
           </div>
+          <Link className="cta max-w-xs mx-auto mt-8" href="/presentes">
+            Ver lista completa
+          </Link>
         </section>
       </main>
       <footer>

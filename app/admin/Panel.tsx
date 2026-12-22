@@ -1,13 +1,10 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import Invite from "./Invite";
 import { connect } from "../../lib/database";
 import { Pencil, Trash2, Leaf } from "lucide-react";
 type Row = {
-  invite_code?: string;
   id: string;
   name: string;
-  status?: string;
   description?: string;
   total_cents?: number;
   published?: boolean;
@@ -16,11 +13,10 @@ type Row = {
 export default function Panel() {
   const [db] = useState(connect);
   const [rows, set] = useState<Row[] | null>(null);
-  const [table, tab] = useState<"guests" | "gifts">("guests");
+  const table = "gifts";
   const [edit, select] = useState<Row>();
   const [message, say] = useState("");
   const [busy, lock] = useState(false);
-  const guest = table === "guests";
   async function run(action: () => Promise<void>) {
     if (busy) return;
     lock(true);
@@ -51,7 +47,7 @@ export default function Panel() {
     const { data, error } = await db.from(target).select("*").order("name");
     if (error) throw error;
     set(data);
-    tab(target);
+
     select(undefined);
   }
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -73,19 +69,17 @@ export default function Panel() {
         return;
       }
       const name = field("name");
-      if (!name || (!guest && !field("description"))) {
+      if (!name || !field("description")) {
         say("Preencha os campos obrigatórios.");
         return;
       }
-      const values: Partial<Row> = guest
-        ? { name, status: field("status") }
-        : {
-            name,
-            description: field("description"),
-            total_cents: Math.round(Number(field("amount")) * 100),
-            image: field("image"),
-            published: fields.has("published"),
-          };
+      const values: Partial<Row> = {
+        name,
+        description: field("description"),
+        total_cents: Math.round(Number(field("amount")) * 100),
+        image: field("image"),
+        published: fields.has("published"),
+      };
       const query = edit
         ? db.from(table).update(values).eq("id", edit.id)
         : db.from(table).insert(values);
@@ -107,14 +101,6 @@ export default function Panel() {
             <>
               <div className="flex flex-wrap gap-2 my-6">
                 <button
-                  aria-pressed={guest}
-                  disabled={busy}
-                  onClick={() => run(() => load("guests"))}
-                >
-                  Convidados
-                </button>
-                <button
-                  aria-pressed={!guest}
                   disabled={busy}
                   onClick={() => run(() => load("gifts"))}
                 >
@@ -135,13 +121,8 @@ export default function Panel() {
                 </button>
               </div>
               <div className="summary">
-                {rows.length} {guest ? "convidados" : "presentes"} ·{" "}
-                {
-                  rows.filter((r) =>
-                    guest ? r.status === "Confirmado" : r.published,
-                  ).length
-                }{" "}
-                {guest ? "confirmados" : "publicados"}
+                {rows.length} {"presentes"} ·{" "}
+                {rows.filter((r) => r.published).length} {"publicados"}
               </div>
             </>
           )}
@@ -159,8 +140,7 @@ export default function Panel() {
               <Leaf className="mb-3" />
               <h3>
                 {rows
-                  ? (edit ? "Editar" : "Adicionar") +
-                    (guest ? " convidado" : " presente")
+                  ? (edit ? "Editar" : "Adicionar") + " presente"
                   : "Acesso restrito"}
               </h3>
               {!rows ? (
@@ -191,64 +171,51 @@ export default function Panel() {
                     <input
                       name="name"
                       defaultValue={edit?.name}
-                      maxLength={guest ? 120 : 80}
+                      maxLength={80}
                       required
                     />
                   </label>
-                  {guest ? (
+                  <>
                     <label>
-                      Presença
-                      <select name="status" defaultValue={edit?.status}>
-                        <option>Pendente</option>
-                        <option>Confirmado</option>
-                        <option>Recusado</option>
+                      Descrição
+                      <textarea
+                        name="description"
+                        defaultValue={edit?.description}
+                        maxLength={240}
+                        required
+                      />
+                    </label>
+                    <label>
+                      Valor em reais
+                      <input
+                        name="amount"
+                        type="number"
+                        min="0.01"
+                        max="9999999.99"
+                        step="0.01"
+                        defaultValue={
+                          edit?.total_cents ? edit.total_cents / 100 : undefined
+                        }
+                        required
+                      />
+                    </label>
+                    <label>
+                      Categoria
+                      <select name="image" defaultValue={edit?.image}>
+                        <option value="plane">Viagem</option>
+                        <option value="home">Casa</option>
+                        <option value="wine">Experiências</option>
                       </select>
                     </label>
-                  ) : (
-                    <>
-                      <label>
-                        Descrição
-                        <textarea
-                          name="description"
-                          defaultValue={edit?.description}
-                          maxLength={240}
-                          required
-                        />
-                      </label>
-                      <label>
-                        Valor em reais
-                        <input
-                          name="amount"
-                          type="number"
-                          min="0.01"
-                          max="9999999.99"
-                          step="0.01"
-                          defaultValue={
-                            edit?.total_cents
-                              ? edit.total_cents / 100
-                              : undefined
-                          }
-                          required
-                        />
-                      </label>
-                      <label>
-                        Ilustração
-                        <select name="image" defaultValue={edit?.image}>
-                          <option value="plane">Avião</option>
-                          <option value="home">Casa</option>
-                          <option value="wine">Taça</option>
-                        </select>
-                      </label>
-                      <label>
-                        <input
-                          type="checkbox"
-                          name="published"
-                          defaultChecked={edit?.published}
-                        />{" "}
-                        Publicar no site
-                      </label>
-                    </>
-                  )}
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="published"
+                        defaultChecked={edit?.published}
+                      />{" "}
+                      Publicar no site
+                    </label>
+                  </>
                 </>
               )}
               <button className="cta w-full" disabled={busy}>
@@ -269,33 +236,12 @@ export default function Panel() {
                     <div className="basis-full lg:flex-1 break-all">
                       {r.name}
                       <div className="text-xs">
-                        {guest
-                          ? r.status
-                          : ((r.total_cents ?? 0) / 100).toLocaleString(
-                              "pt-BR",
-                              { style: "currency", currency: "BRL" },
-                            ) + (r.published ? " · Publicado" : " · Rascunho")}
+                        {((r.total_cents ?? 0) / 100).toLocaleString("pt-BR", {
+                          style: "currency",
+                          currency: "BRL",
+                        }) + (r.published ? " · Publicado" : " · Rascunho")}
                       </div>
                     </div>
-                    {guest && r.invite_code && (
-                      <Invite
-                        name={r.name}
-                        code={r.invite_code}
-                        renew={() =>
-                          run(async () => {
-                            const { error } = await db
-                              .from("guests")
-                              .update({ invite_code: crypto.randomUUID() })
-                              .eq("id", r.id)
-                              .select("id")
-                              .single();
-                            if (error) throw error;
-                            await load();
-                            say("Link substituído. Abra Convite para copiar.");
-                          })
-                        }
-                      />
-                    )}{" "}
                     <button
                       disabled={busy}
                       aria-label={"Editar " + r.name}
