@@ -53,3 +53,11 @@ Em /admin use e-mail e senha. A sessão fica em memória e é encerrada ao recar
 ## Lista de presentes
 
 Aplique 202612220004_retire_rsvp.sql após a migração 002. A versão 003 foi descartada antes da publicação. O painel gerencia somente presentes. A página /presentes permite filtrar por categoria. A rota antiga redireciona para a lista e o envio público de respostas foi desativado.
+
+## Pix via Mercado Pago
+
+Aplique a migração 005. Em produção configure apenas no servidor da Vercel MP_ACCESS_TOKEN, MP_COLLECTOR_ID (ID numérico do recebedor), MP_WEBHOOK_SECRET e SUPABASE_SECRET_KEY. Configure notificações de Pagamentos para https://matheuseleticia2027.com.br/api/pix/webhook. Mantenha PIX_ENABLED ausente até validar a conta e a integração. Para habilitar use PIX_ENABLED=true e publique novamente. Desativar a flag bloqueia novos pedidos sem bloquear notificações pendentes.
+
+POST /api/pix recebe id UUID v4 da tentativa, giftId, amount em centavos e email. O e-mail é encaminhado ao Mercado Pago, sem persistência na tabela. A assinatura é verificada antes da consulta ao provedor. Só pagamentos reais em BRL via Pix para o recebedor configurado e com referência e valor correspondentes podem compor o total. A soma considera apenas o último estado aprovado, sem duplicar notificações. Estorno parcial retira a contribuição inteira do total até conciliação. O valor por operação vai de R$ 1 até o preço do presente. A meta é indicativa e pode ser ultrapassada. Arquive presentes com pagamentos desmarcando a publicação.
+
+Rode node --test tests/pix.mjs no Node 24. Antes da ativação configure limites de requisição no firewall da Vercel, valide os eventos em ambiente de teste isolado e confira a disponibilidade de Pix na conta. Eventos de teste não são creditados na produção.

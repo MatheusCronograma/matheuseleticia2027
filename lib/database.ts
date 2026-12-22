@@ -9,7 +9,7 @@ export function connect() {
       })
     : null;
 }
-export async function catalog(): Promise<Gift[]> {
+export async function catalog(pix = false): Promise<Gift[]> {
   const db = connect();
   if (!db) return demo.list();
   try {
@@ -20,7 +20,18 @@ export async function catalog(): Promise<Gift[]> {
       .order("name")
       .abortSignal(AbortSignal.timeout(5000));
     if (error) return [];
-    return data.map((g) => ({ ...g, raisedCents: 0 }));
+    const { data: totals, error: sumError } = await db.rpc("wedding_totals");
+    const sums = new Map<string, number>(
+      (totals ?? []).map((r: { gift_id: string; cents: number }) => [
+        r.gift_id,
+        Number(r.cents),
+      ]),
+    );
+    return data.map((g) => ({
+      ...g,
+      pix: pix && !sumError,
+      raisedCents: sums.get(g.id) ?? 0,
+    }));
   } catch {
     return [];
   }

@@ -276,3 +276,10 @@ button:disabled {
     scroll-behavior: smooth;
   }
 }
+dialog:has([data-pix-locked="true"]) .amounts {
+  display: none;
+}
+dialog:has(form) p {
+  min-height: 0;
+  margin-top: 8px;
+}

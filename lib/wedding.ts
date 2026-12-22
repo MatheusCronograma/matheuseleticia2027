@@ -10,16 +10,10 @@ export type Gift = {
   image: string;
   totalCents: number;
   raisedCents: number;
+  pix?: boolean;
 };
 export interface GiftRepository {
   list(): Promise<Gift[]>;
-}
-export interface PixGateway {
-  create(input: {
-    giftId: string;
-    amountCents: number;
-    idempotencyKey: string;
-  }): Promise<{ paymentId: string; pixCode: string }>;
 }
 export const demo: GiftRepository = {
   async list() {

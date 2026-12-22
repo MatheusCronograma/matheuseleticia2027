@@ -1,3 +1,4 @@
+import { active } from "../lib/pix";
 import Link from "next/link";
 import { Header, Clock, Reveal, Divider } from "../components/Interactive";
 import { catalog } from "../lib/database";
@@ -6,7 +7,7 @@ import { story, date } from "../lib/wedding";
 import { ChevronDown, Leaf } from "lucide-react";
 import Card from "../components/Card";
 export default async function Page() {
-  const gifts = await catalog();
+  const gifts = await catalog(active());
   return (
     <div id="inicio">
       <Header />
@@ -37,12 +38,14 @@ export default async function Page() {
         </section>
         <section className="blocky bg-white" id="presentes">
           <Reveal>
-            <small>Lista demonstrativa</small>
+            <small>
+              {active() ? "Presentes colaborativos" : "Lista demonstrativa"}
+            </small>
             <h2>Lista de presentes</h2>
             <p>
-              Os presentes são simbólicos. Quando a lista estiver ativa, as
-              contribuições em dinheiro irão diretamente para os noivos. Por
-              enquanto, os valores são exemplos e não há cobrança.
+              {active()
+                ? "Os presentes são simbólicos. Contribua via Pix com o valor que desejar para os noivos."
+                : "Lista demonstrativa de presentes simbólicos. Não há cobrança."}
             </p>
           </Reveal>
           <div className="grid gap-6 lg:grid-cols-3 mx-auto max-w-6xl mt-12">

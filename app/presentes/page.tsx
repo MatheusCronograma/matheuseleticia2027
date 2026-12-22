@@ -1,3 +1,4 @@
+import { active } from "../../lib/pix";
 import Link from "next/link";
 import { catalog } from "../../lib/database";
 import Mark from "../../components/Mark";
@@ -24,11 +25,11 @@ export default async function Page() {
       <small>Matheus & Leticia • 12.09.2027</small>
       <h1 className="!text-5xl md:!text-7xl">Lista de presentes</h1>
       <p>
-        Os presentes são simbólicos. Quando a lista estiver ativa, o valor das
-        contribuições irá para os noivos. Por enquanto, a lista é demonstrativa
-        e não há cobrança.
+        {active()
+          ? "Os presentes são simbólicos. Contribua via Pix com o valor que desejar para os noivos."
+          : "Lista demonstrativa de presentes simbólicos. Não há cobrança."}
       </p>
-      <List gifts={await catalog()} />
+      <List gifts={await catalog(active())} />
     </main>
   );
 }
