@@ -1,8 +1,11 @@
 import { Header, Clock, Reveal, Divider } from "../components/Interactive";
-import { demo, story, date } from "../lib/wedding";
+import { catalog } from "../lib/database";
+export const dynamic = "force-dynamic";
+import { story, date } from "../lib/wedding";
 import { ChevronDown, Leaf } from "lucide-react";
 import Card from "../components/Card";
 export default async function Page() {
+  const gifts = await catalog();
   return (
     <div id="inicio">
       <Header />
@@ -42,7 +45,12 @@ export default async function Page() {
             </p>
           </Reveal>
           <div className="grid gap-6 lg:grid-cols-3 mx-auto max-w-6xl mt-12">
-            {(await demo.list()).map((g) => (
+            {!gifts.length && (
+              <p className="col-span-full">
+                A lista estará disponível em breve.
+              </p>
+            )}
+            {gifts.map((g) => (
               <Card gift={g} key={g.id} />
             ))}
           </div>

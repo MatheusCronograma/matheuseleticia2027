@@ -42,3 +42,10 @@ Valores em centavos. O catálogo e o progresso são fictícios. A seleção no n
 Implemente GiftRepository no servidor com Supabase e políticas de acesso restritas. Substitua demo em app/page.tsx e configure a atualização dos totais após confirmação. Implemente PixGateway exclusivamente no servidor com Mercado Pago. Valide presente e valor, registre uma contribuição pendente e use uma chave de idempotência por pedido. Valide a assinatura do webhook e consulte o pagamento no provedor, conferindo referência, conta, moeda, valor e estado. Atualize o total em transação uma única vez por pagamento confirmado e trate estornos. Teste em sandbox antes de habilitar cobranças.
 
 Guarde segredos em .env.local e nas variáveis privadas da Vercel, separados por ambiente. Nunca use NEXT_PUBLIC_ para credenciais privadas. Não publique dados de contribuintes.
+## Administração e Supabase
+
+Aplique supabase/migrations/202612220001_wedding.sql uma vez em um projeto dedicado. Desative cadastro público e convide os responsáveis pelo Auth. Após verificar a identidade e o e-mail confirmado, insira o UUID do usuário em public.wedding_admins pelo SQL Editor. Para revogar o acesso remova a linha correspondente.
+
+Configure NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY em .env.local e na Vercel antes de fazer novo build. Use somente a chave publicável. Sem configuração, a página inicial mantém os exemplos e /admin fica inativo. Com configuração, somente presentes publicados aparecem no site. Cadastre-os antes de ativar a integração.
+
+Em /admin use e-mail e senha. A sessão fica em memória e é encerrada ao recarregar. Registre um convidado por pessoa. A presença é administrada manualmente. Presentes começam como rascunho. O Pix continua desligado.
