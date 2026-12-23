@@ -61,3 +61,9 @@ Aplique a migração 005. Em produção configure apenas no servidor da Vercel M
 POST /api/pix recebe id UUID v4 da tentativa, giftId, amount em centavos e email. O e-mail é encaminhado ao Mercado Pago, sem persistência na tabela. A assinatura é verificada antes da consulta ao provedor. Só pagamentos reais em BRL via Pix para o recebedor configurado e com referência e valor correspondentes podem compor o total. A soma considera apenas o último estado aprovado, sem duplicar notificações. Estorno parcial retira a contribuição inteira do total até conciliação. O valor por operação vai de R$ 1 até o preço do presente. A meta é indicativa e pode ser ultrapassada. Arquive presentes com pagamentos desmarcando a publicação.
 
 Rode node --test tests/pix.mjs no Node 24. Antes da ativação configure limites de requisição no firewall da Vercel, valide os eventos em ambiente de teste isolado e confira a disponibilidade de Pix na conta. Eventos de teste não são creditados na produção.
+
+### Retomada da integração Pix
+- Projeto Supabase com a migração 005 aplicada. Aplicação do Mercado Pago criada com API de Payments e webhook de produção salvo.
+- Variáveis de produção gravadas na Vercel. Não registrar valores no repositório. A publicação anterior não recebeu os novos segredos.
+- Manter PIX_ENABLED desativado durante a validação. Fazer novo deploy, conferir a conta recebedora e validar a integração em ambiente de teste isolado, incluindo a assinatura, notificações duplicadas e estornos. Configurar limites de requisições antes da ativação.
+- O provedor sinalizou futura descontinuação de Payments. Verificar o cronograma e avaliar a API Orders antes da ativação.
